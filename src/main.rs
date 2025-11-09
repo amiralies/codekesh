@@ -3,11 +3,11 @@ use std::{error::Error, io};
 use std::{fs, io::Write};
 
 use ::futures::future::join_all;
+use rig::OneOrMany;
 use rig::completion::{CompletionModelDyn, CompletionRequest, ToolDefinition};
 use rig::message::{Message, ToolCall, ToolResult, ToolResultContent};
 use rig::providers::anthropic;
 use rig::tool::{Tool, ToolDyn};
-use rig::OneOrMany;
 use rig::{client::CompletionClient, message::AssistantContent};
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -49,11 +49,16 @@ impl CodekeshAgent {
 
         loop {
             if should_get_user_input {
-                print!("\u{001b}[94mYou\u{001b}[0m: ");
-                io::stdout().flush().unwrap();
+                loop {
+                    print!("\u{001b}[94mYou\u{001b}[0m: ");
+                    io::stdout().flush().unwrap();
 
-                let user_message = Message::user(&self.get_user_message()?);
-                conversation.push(user_message);
+                    let user_message = self.get_user_message()?;
+                    if !user_message.trim().is_empty() {
+                        conversation.push(Message::user(user_message));
+                        break;
+                    }
+                }
             }
 
             let assistant_messages = self.run_inferrence(conversation.clone()).await?;
