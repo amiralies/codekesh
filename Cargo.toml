@@ -1,0 +1,12 @@
+[package]
+name = "codekesh"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+futures = "0.3.31"
+rig-core = "0.23.1"
+schemars = "1.1.0"
+serde = { version = "1.0.228", features = ["derive"] }
+thiserror = "2.0.17"
+tokio = { version = "1.48.0", features = ["full"] }
