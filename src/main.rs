@@ -3,11 +3,11 @@ use std::{error::Error, io};
 use std::{fs, io::Write};
 
 use ::futures::future::join_all;
-use rig::OneOrMany;
 use rig::completion::{CompletionModelDyn, CompletionRequest, ToolDefinition};
 use rig::message::{Message, ToolCall, ToolResult, ToolResultContent};
 use rig::providers::anthropic;
 use rig::tool::{Tool, ToolDyn};
+use rig::OneOrMany;
 use rig::{client::CompletionClient, message::AssistantContent};
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -123,7 +123,14 @@ impl CodekeshAgent {
             Some(tool) => {
                 println!(
                     "\u{001b}[92mtool\u{001b}[0m: {}({})",
-                    tool_call.function.name, tool_call.function.arguments
+                    tool_call.function.name,
+                    tool_call
+                        .function
+                        .arguments
+                        .to_string()
+                        .chars()
+                        .take(50)
+                        .collect::<String>()
                 );
 
                 match tool.call(tool_call.function.arguments.to_string()).await {
